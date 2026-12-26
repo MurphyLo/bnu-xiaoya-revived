@@ -101,9 +101,7 @@ jobs:
 
           ### 快速使用
           1. 下载最新的 `bnu-xiaoya-revived.apk`
-          2. 确保旧版本的 `北师小鸦 2` 已被卸载
-          3. 连接校园网
-          4. 安装新 APK
+          2. 安装新 APK
 
           查看 [构建日志](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
       env:
