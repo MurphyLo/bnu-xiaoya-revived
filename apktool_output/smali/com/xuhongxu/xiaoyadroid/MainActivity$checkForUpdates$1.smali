@@ -493,60 +493,9 @@
 
     goto :goto_7
 
-    .line 470
+    # update check failures are ignored: the config server is no longer available
     :goto_5
-    sget-object v0, Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;->INSTANCE:Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;
-
-    iget-object v1, p0, Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1;->this$0:Lcom/xuhongxu/xiaoyadroid/MainActivity;
-
-    check-cast v1, Landroid/content/Context;
-
-    move-object v2, p1
-
-    check-cast v2, Ljava/lang/Exception;
-
-    const/4 v3, 0x0
-
-    sget-object p1, Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1$5;->INSTANCE:Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1$5;
-
-    move-object v4, p1
-
-    check-cast v4, Lkotlin/jvm/functions/Function1;
-
-    const/4 v5, 0x4
-
-    const/4 v6, 0x0
-
-    invoke-static/range {v0 .. v6}, Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;->alert$default(Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;Landroid/content/Context;Ljava/lang/Exception;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-
-    goto :goto_7
-
-    .line 468
     :goto_6
-    sget-object v0, Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;->INSTANCE:Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;
-
-    iget-object v1, p0, Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1;->this$0:Lcom/xuhongxu/xiaoyadroid/MainActivity;
-
-    check-cast v1, Landroid/content/Context;
-
-    move-object v2, p1
-
-    check-cast v2, Ljava/lang/Exception;
-
-    const/4 v3, 0x0
-
-    sget-object p1, Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1$4;->INSTANCE:Lcom/xuhongxu/xiaoyadroid/MainActivity$checkForUpdates$1$4;
-
-    move-object v4, p1
-
-    check-cast v4, Lkotlin/jvm/functions/Function1;
-
-    const/4 v5, 0x4
-
-    const/4 v6, 0x0
-
-    invoke-static/range {v0 .. v6}, Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;->alert$default(Lcom/xuhongxu/xiaoyadroid/helpers/ExceptionAlertHelper;Landroid/content/Context;Ljava/lang/Exception;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
-
     .line 472
     :goto_7
     sget-object p1, Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;

@@ -225,6 +225,38 @@
 .end method
 
 
+.method private final connectZyfw(Ljava/lang/String;)Lorg/jsoup/Connection;
+    .locals 2
+
+    invoke-static {}, Lcom/xuhongxu/xiaoyadroid/MyApp;->getInstance()Lcom/xuhongxu/xiaoyadroid/MyApp;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Lcom/xuhongxu/xiaoyadroid/MyApp;->getAssistant()Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
+
+    move-result-object v0
+
+    # off campus, zyfw is only reachable through WebVPN with the login cookies
+    invoke-virtual {v0, p1}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->adaptUrl(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lorg/jsoup/Jsoup;->connect(Ljava/lang/String;)Lorg/jsoup/Connection;
+
+    move-result-object v1
+
+    invoke-virtual {v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->getCookies()Ljava/util/Map;
+
+    move-result-object v0
+
+    invoke-interface {v1, v0}, Lorg/jsoup/Connection;->cookies(Ljava/util/Map;)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+
 # virtual methods
 .method public final fetchWeek(Landroid/app/Activity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
     .locals 3
@@ -290,10 +322,10 @@
     return-object p1
 
     :cond_0
-    const-string v1, "http://zyfw.prsc.bnu.edu.cn/jw/common/showYearTerm.action"
+    const-string v1, "http://zyfw.bnu.edu.cn/jw/common/showYearTerm.action"
 
     .line 67
-    invoke-static {v1}, Lorg/jsoup/Jsoup;->connect(Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-direct {p0, v1}, Lcom/xuhongxu/xiaoyadroid/helpers/TimetableHelper$Companion;->connectZyfw(Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v1
 
@@ -358,10 +390,10 @@
 
     invoke-direct {v1, v3, v4}, Ljava/text/SimpleDateFormat;-><init>(Ljava/lang/String;Ljava/util/Locale;)V
 
-    const-string v3, "http://zyfw.prsc.bnu.edu.cn/public/getTeachingWeekByDate.action"
+    const-string v3, "http://zyfw.bnu.edu.cn/public/getTeachingWeekByDate.action"
 
     .line 79
-    invoke-static {v3}, Lorg/jsoup/Jsoup;->connect(Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-direct {p0, v3}, Lcom/xuhongxu/xiaoyadroid/helpers/TimetableHelper$Companion;->connectZyfw(Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v3
 

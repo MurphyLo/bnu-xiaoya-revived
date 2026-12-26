@@ -18,7 +18,7 @@
 
 - 安装 apk 文件时提示 `……更新包与已安装应用的签名不一致`，请先卸载已安装的北师小鸦 2 再重新尝试安装。由于签名不同，修复版本无法与原版共存。
 - 若系统提示 `……不允许从未知来源安装应用`，请按系统提示启用相关设置，允许安装未知来源应用。
-- 修复版已支持校园网和公网访问。
+- 修复版已支持校园网和公网访问，但 `532 Movie` 只能在校园网下使用。
 
 ## 本地构建
 
@@ -32,9 +32,6 @@
 ### 构建步骤
 
 ```bash
-# 0. 解包原始 APK
-apktool d -f com.xuhongxu.xiaoyadroid.MyApp.apk -o apktool_output
-
 # 1. 重新打包
 apktool b apktool_output -o xiaoya-unsigned.apk
 
@@ -112,6 +109,27 @@ apksigner verify -v bnu-xiaoya-revived.apk
 
 - `Assistant.smali`: 统一 URL 转换逻辑，扩展 `cas/zyfw/jsty/libdiscover` 在公网下的 WebVPN 映射。
 - `BrowserFragment.smali`: `check_login=true` 页面加载前统一调用 URL 适配；Cookie 同时注入 `cas.bnu.edu.cn` 与 `onevpn.bnu.edu.cn`，避免公网登录态丢失。
+
+### 2026.12.26 适配 CAS 的 RSA 登录
+
+数字京师登录改用 RSA 加密学号和密码，旧的 DES 方式会返回 500，导致 App 无法登录。
+
+- `Assistant.smali`: 登录前先从 `/cas/rsa` 获取公钥，用 RSA（PKCS#1 v1.5）加密后的学号和密码作为 `ul`、`pl` 提交，`rsa` 字段留空；校园网与公网均适用。
+- `Assistant.smali`: 检查 `secondAuth` 的返回结果，登录失败时显示服务器给出的原因（如「账号不存在」）。
+- `Assistant.smali`: 每次登录都重新检测校园网/公网，不再沿用上次的检测结果。
+- `MyApp.smali`、`MainActivity.smali`: 登录后如果切换了网络（如 WiFi 切到流量），打开需要登录的功能时会自动重新登录（Android 6.0 及以上）。
+
+### 2026.12.26 修复公网下的课程表周次
+
+校外同步课表后总显示「第1周」，原因是查询周次的 `zyfw.prsc.bnu.edu.cn` 仅校园网可访问。
+
+- `TimetableHelper$Companion.smali`、`MyApp.smali`: 改用 `zyfw.bnu.edu.cn` 查询周次，公网下走 WebVPN 并带上登录 Cookie。
+
+### 2026.12.26 去掉检查更新失败的弹窗
+
+旧配置服务器已停用，App 启动约 2 分钟后会弹出「Failed to connect to /123.206.51.151:80」。
+
+- `MainActivity$checkForUpdates$1.smali`: 检查更新失败时不再弹窗。
 
 ## 致谢
 

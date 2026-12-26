@@ -80,6 +80,8 @@
 
 .field public static final URL_LOGIN_ZYFW:Ljava/lang/String; = "http://zyfw.bnu.edu.cn"
 
+.field public static final URL_RSA:Ljava/lang/String; = "https://cas.bnu.edu.cn/cas/rsa"
+
 .field public static final URL_SECOND_AUTH:Ljava/lang/String; = "https://cas.bnu.edu.cn/cas/secondAuth"
 
 .field public static final URL_CAS_LOGIN:Ljava/lang/String; = "https://cas.bnu.edu.cn/cas/login"

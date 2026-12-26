@@ -22,3 +22,6 @@ Thumbs.db
 .windsurf/
 .claude/
 *.iml
+
+# Local credentials
+.env

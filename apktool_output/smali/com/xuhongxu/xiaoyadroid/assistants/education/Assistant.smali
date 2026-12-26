@@ -738,33 +738,7 @@
 
     .line 167
     :goto_1
-    new-instance v1, Ljava/lang/StringBuilder;
-
-    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
-
-    iget-object v3, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->username:Ljava/lang/String;
-
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v3, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->password:Ljava/lang/String;
-
-    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    const-string v3, "1"
-
-    const-string v4, "2"
-
-    const-string v5, "3"
-
-    invoke-static {v1, v3, v4, v5}, Lcom/xuhongxu/xiaoyadroid/helpers/Des;->strEnc(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
+    const-string v1, ""
 
     .line 169
     new-instance v3, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginParams;
@@ -937,6 +911,191 @@
     invoke-direct {p0, p1}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->setLoginState(Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginState;)V
 
     return v0
+.end method
+
+.method private final checkSecondAuth(Ljava/lang/String;)V
+    .locals 4
+
+    const/4 v3, 0x0
+
+    new-instance v0, Lorg/json/JSONObject;
+
+    invoke-direct {v0, p1}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+
+    const-string v1, "result"
+
+    invoke-virtual {v0, v1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "true"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    const-string v1, "error"
+
+    # 登录错误
+    const-string v2, "\u767b\u5f55\u9519\u8bef"
+
+    invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v0, Lcom/xuhongxu/xiaoyadroid/exceptions/LoginException;
+
+    invoke-direct {v0, v1, v3}, Lcom/xuhongxu/xiaoyadroid/exceptions/LoginException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    throw v0
+
+    :cond_0
+    const-string v1, "info"
+
+    invoke-virtual {v0, v1}, Lorg/json/JSONObject;->optString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    const-string v2, "noAuth"
+
+    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_1
+
+    # 需要二次认证，请先用浏览器登录一次数字京师
+    const-string v1, "\u9700\u8981\u4e8c\u6b21\u8ba4\u8bc1\uff0c\u8bf7\u5148\u7528\u6d4f\u89c8\u5668\u767b\u5f55\u4e00\u6b21\u6570\u5b57\u4eac\u5e08"
+
+    new-instance v0, Lcom/xuhongxu/xiaoyadroid/exceptions/LoginException;
+
+    invoke-direct {v0, v1, v3}, Lcom/xuhongxu/xiaoyadroid/exceptions/LoginException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    throw v0
+
+    :cond_1
+    return-void
+.end method
+
+.method private final encryptRsa(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 4
+
+    const/4 v3, 0x0
+
+    invoke-static {p2, v3}, Landroid/util/Base64;->decode(Ljava/lang/String;I)[B
+
+    move-result-object v0
+
+    new-instance v1, Ljava/security/spec/X509EncodedKeySpec;
+
+    invoke-direct {v1, v0}, Ljava/security/spec/X509EncodedKeySpec;-><init>([B)V
+
+    const-string v0, "RSA"
+
+    invoke-static {v0}, Ljava/security/KeyFactory;->getInstance(Ljava/lang/String;)Ljava/security/KeyFactory;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v1}, Ljava/security/KeyFactory;->generatePublic(Ljava/security/spec/KeySpec;)Ljava/security/PublicKey;
+
+    move-result-object v0
+
+    const-string v1, "RSA/ECB/PKCS1Padding"
+
+    invoke-static {v1}, Ljavax/crypto/Cipher;->getInstance(Ljava/lang/String;)Ljavax/crypto/Cipher;
+
+    move-result-object v1
+
+    const/4 v2, 0x1
+
+    invoke-virtual {v1, v2, v0}, Ljavax/crypto/Cipher;->init(ILjava/security/Key;)V
+
+    sget-object v0, Lkotlin/text/Charsets;->UTF_8:Ljava/nio/charset/Charset;
+
+    invoke-virtual {p1, v0}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljavax/crypto/Cipher;->doFinal([B)[B
+
+    move-result-object v0
+
+    # Base64.NO_WRAP
+    const/4 v2, 0x2
+
+    invoke-static {v0, v2}, Landroid/util/Base64;->encodeToString([BI)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
+.method private final fetchRsaPublicKey()Ljava/lang/String;
+    .locals 3
+
+    const-string v0, "https://cas.bnu.edu.cn/cas/rsa"
+
+    invoke-direct {p0, v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->buildUrl(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lorg/jsoup/Jsoup;->connect(Ljava/lang/String;)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    const-string v1, "Content-Type"
+
+    const-string v2, "application/x-www-form-urlencoded"
+
+    invoke-interface {v0, v1, v2}, Lorg/jsoup/Connection;->header(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->cookies:Ljava/util/Map;
+
+    invoke-interface {v0, v1}, Lorg/jsoup/Connection;->cookies(Ljava/util/Map;)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    iget v1, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->timeout:I
+
+    invoke-interface {v0, v1}, Lorg/jsoup/Connection;->timeout(I)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    const/4 v1, 0x1
+
+    invoke-interface {v0, v1}, Lorg/jsoup/Connection;->ignoreContentType(Z)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    sget-object v1, Lorg/jsoup/Connection$Method;->POST:Lorg/jsoup/Connection$Method;
+
+    invoke-interface {v0, v1}, Lorg/jsoup/Connection;->method(Lorg/jsoup/Connection$Method;)Lorg/jsoup/Connection;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Lorg/jsoup/Connection;->execute()Lorg/jsoup/Connection$Response;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Lorg/jsoup/Connection$Response;->body()Ljava/lang/String;
+
+    move-result-object v0
+
+    new-instance v1, Lorg/json/JSONObject;
+
+    invoke-direct {v1, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+
+    const-string v0, "publicKey"
+
+    invoke-virtual {v1, v0}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
 .end method
 
 .method private final buildUrl(Ljava/lang/String;)Ljava/lang/String;
@@ -5343,7 +5502,7 @@
 .end method
 
 .method public final declared-synchronized loginOneBnuBlocking()V
-    .locals 9
+    .locals 11
 
     monitor-enter p0
 
@@ -5380,6 +5539,11 @@
 
     invoke-direct {p0, v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->setLoginState(Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginState;)V
 
+    # re-detect network type once per login attempt
+    invoke-static {}, Lcom/xuhongxu/xiaoyadroid/MyApp;->recordLoginNetwork()V
+
+    iput-object v3, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->externalNetworkCache:Ljava/lang/Boolean;
+
     .line 392
     invoke-direct {p0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->fetchLoginParams()Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginParams;
 
@@ -5396,7 +5560,25 @@
     invoke-virtual {v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginParams;->component3()Ljava/lang/String;
 
     move-result-object v0
-    # secondAuth call - Step 2 of new login flow
+
+    # RSA public key - Step 2 of new login flow
+    invoke-direct {p0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->fetchRsaPublicKey()Ljava/lang/String;
+
+    move-result-object v5
+
+    iget-object v6, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->username:Ljava/lang/String;
+
+    invoke-direct {p0, v6, v5}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->encryptRsa(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
+    iget-object v6, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->password:Ljava/lang/String;
+
+    invoke-direct {p0, v6, v5}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->encryptRsa(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v10
+
+    # secondAuth call - Step 3 of new login flow
     const-string v5, "https://cas.bnu.edu.cn/cas/secondAuth"
 
     invoke-direct {p0, v5}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->buildUrl(Ljava/lang/String;)Ljava/lang/String;
@@ -5459,53 +5641,13 @@
 
     const-string v6, "ul"
 
-    new-instance v7, Ljava/lang/StringBuilder;
-
-    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v8, ""
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v8, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->username:Ljava/lang/String;
-
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
-
-    move-result v8
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-interface {v5, v6, v7}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-interface {v5, v6, v9}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v5
 
     const-string v6, "pl"
 
-    new-instance v7, Ljava/lang/StringBuilder;
-
-    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v8, ""
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v8, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->password:Ljava/lang/String;
-
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
-
-    move-result v8
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-interface {v5, v6, v7}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-interface {v5, v6, v10}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v5
 
@@ -5528,6 +5670,14 @@
     move-result-object v5
 
     invoke-interface {v5}, Lorg/jsoup/Connection;->execute()Lorg/jsoup/Connection$Response;
+
+    move-result-object v5
+
+    invoke-interface {v5}, Lorg/jsoup/Connection$Response;->body()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-direct {p0, v5}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->checkSecondAuth(Ljava/lang/String;)V
 
     # End of secondAuth call
 
@@ -5618,55 +5768,13 @@
 
     const-string v6, "ul"
 
-    .line 401
-    new-instance v7, Ljava/lang/StringBuilder;
-
-    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v8, ""
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v8, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->username:Ljava/lang/String;
-
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
-
-    move-result v8
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-interface {v5, v6, v7}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-interface {v5, v6, v9}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v5
 
     const-string v6, "pl"
 
-    .line 402
-    new-instance v7, Ljava/lang/StringBuilder;
-
-    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
-
-    const-string v8, ""
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    iget-object v8, p0, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->password:Ljava/lang/String;
-
-    invoke-virtual {v8}, Ljava/lang/String;->length()I
-
-    move-result v8
-
-    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v7
-
-    invoke-interface {v5, v6, v7}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
+    invoke-interface {v5, v6, v10}, Lorg/jsoup/Connection;->data(Ljava/lang/String;Ljava/lang/String;)Lorg/jsoup/Connection;
 
     move-result-object v5
 

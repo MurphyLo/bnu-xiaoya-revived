@@ -38,8 +38,14 @@
 .end annotation
 
 
+# static fields
+.field private static instance:Lcom/xuhongxu/xiaoyadroid/MyApp;
+
+
 # instance fields
 .field private final assistant:Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
+
+.field private volatile loginNetworkId:Ljava/lang/String;
 
 .field private route:Ljava/lang/String;
 
@@ -50,6 +56,8 @@
 
     .line 13
     invoke-direct {p0}, Landroid/app/Application;-><init>()V
+
+    sput-object p0, Lcom/xuhongxu/xiaoyadroid/MyApp;->instance:Lcom/xuhongxu/xiaoyadroid/MyApp;
 
     .line 15
     new-instance v8, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
@@ -83,7 +91,107 @@
 .end method
 
 
+.method private final currentNetworkId()Ljava/lang/String;
+    .locals 3
+
+    const-string v2, ""
+
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    # getActiveNetwork() requires API 23
+    const/16 v1, 0x17
+
+    if-lt v0, v1, :cond_0
+
+    const-string v0, "connectivity"
+
+    invoke-virtual {p0, v0}, Lcom/xuhongxu/xiaoyadroid/MyApp;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+
+    move-result-object v0
+
+    check-cast v0, Landroid/net/ConnectivityManager;
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Landroid/net/ConnectivityManager;->getActiveNetwork()Landroid/net/Network;
+
+    move-result-object v0
+
+    if-eqz v0, :cond_0
+
+    invoke-virtual {v0}, Landroid/net/Network;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    :cond_0
+    return-object v2
+.end method
+
+.method public static final getInstance()Lcom/xuhongxu/xiaoyadroid/MyApp;
+    .locals 1
+
+    sget-object v0, Lcom/xuhongxu/xiaoyadroid/MyApp;->instance:Lcom/xuhongxu/xiaoyadroid/MyApp;
+
+    return-object v0
+.end method
+
+.method public static final recordLoginNetwork()V
+    .locals 2
+
+    sget-object v0, Lcom/xuhongxu/xiaoyadroid/MyApp;->instance:Lcom/xuhongxu/xiaoyadroid/MyApp;
+
+    if-eqz v0, :cond_0
+
+    invoke-direct {v0}, Lcom/xuhongxu/xiaoyadroid/MyApp;->currentNetworkId()Ljava/lang/String;
+
+    move-result-object v1
+
+    iput-object v1, v0, Lcom/xuhongxu/xiaoyadroid/MyApp;->loginNetworkId:Ljava/lang/String;
+
+    :cond_0
+    return-void
+.end method
+
+
 # virtual methods
+.method public final resetIfNetworkChanged()V
+    .locals 3
+
+    iget-object v0, p0, Lcom/xuhongxu/xiaoyadroid/MyApp;->assistant:Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
+
+    invoke-virtual {v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->getLoginState()Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginState;
+
+    move-result-object v1
+
+    sget-object v2, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginState;->LOGIN:Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant$LoginState;
+
+    if-ne v1, v2, :cond_0
+
+    invoke-direct {p0}, Lcom/xuhongxu/xiaoyadroid/MyApp;->currentNetworkId()Ljava/lang/String;
+
+    move-result-object v1
+
+    # offline or unsupported: keep the current session
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    move-result v2
+
+    if-eqz v2, :cond_0
+
+    iget-object v2, p0, Lcom/xuhongxu/xiaoyadroid/MyApp;->loginNetworkId:Ljava/lang/String;
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_0
+
+    invoke-virtual {v0}, Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;->reset()V
+
+    :cond_0
+    return-void
+.end method
+
 .method public final getAssistant()Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
     .locals 1
 

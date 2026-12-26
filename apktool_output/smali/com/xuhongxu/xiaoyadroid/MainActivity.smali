@@ -1235,6 +1235,8 @@
     invoke-static {v1}, Lkotlin/jvm/internal/Intrinsics;->throwUninitializedPropertyAccessException(Ljava/lang/String;)V
 
     :cond_0
+    invoke-virtual {p1}, Lcom/xuhongxu/xiaoyadroid/MyApp;->resetIfNetworkChanged()V
+
     invoke-virtual {p1}, Lcom/xuhongxu/xiaoyadroid/MyApp;->getAssistant()Lcom/xuhongxu/xiaoyadroid/assistants/education/Assistant;
 
     move-result-object p1
